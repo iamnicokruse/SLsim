@@ -8,8 +8,8 @@
 #SBATCH --partition=pub23
 
 # Output/Error sauber ins Hauptverzeichnis (damit Job nicht sofort crasht)
-#SBATCH --output=sim_%A_%a.out
-#SBATCH --error=sim_%A_%a.err
+#SBATCH --output=/work/uk072801/SLsim_logs/sim_%A_%a.out
+#SBATCH --error=/work/uk072801/SLsim_logs/sim_%A_%a.err
 
 ###############################################################################
 # Projekt starten
@@ -53,11 +53,6 @@ echo "=== Starte R Simulation ==="
 
 Rscript SLsim_master_interRel1.R $SLURM_ARRAY_TASK_ID
 
-###############################################################################
-# Logs einsortieren
-###############################################################################
 
-mv sim_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}.out logs/
-mv sim_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}.err logs/
 
 echo "=== Job beendet um $(date) ==="
