@@ -180,3 +180,6 @@ plotHeatmap <- function(data, xVar, yVar, xLabel = "", yLabel= "") {
     xlab(xLabel) + ylab(yLabel) + guides(fill = "none")
 }
 
+calcR2 <- function(preds, obs) {
+  1 - sum((obs - preds)^2) / sum((obs - mean(obs))^2)
+}

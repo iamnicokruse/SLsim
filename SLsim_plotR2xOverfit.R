@@ -30,15 +30,42 @@ performanceStats <- plot_data %>%
     SD = sd(test_rsquared, na.rm = TRUE),
     SE = SD / sqrt(n()),
     .groups = "drop"
+  ) %>%
+  mutate(
+    Model = recode(
+      Model,
+      "glmnet" = "ENET",
+      "rpart" = "CART",
+      "ranger" = "RF",
+      "gbm" = "GBM",
+      "avNNet" = "NNET",
+      "sl_algorithm_mean" = "SL_mean",
+      "sl_algorithm_nnls" = "SL_nnls",
+      "sl_algorithm_gbm" = "SL_gbm"
+    )
+  ) %>%
+  mutate(
+    lin_inter = recode(
+      lin_inter,
+      "lin_inter0.0_1.0" = "lin_inter 0:100",
+      "lin_inter0.5_0.5" = "lin_inter 50:50",
+      "lin_inter1.0_0.0" = "lin_inter 100:0"
+    )
+  ) %>%
+  mutate(
+    dgp = recode(
+      dgp,
+      "inter" = "interactions",
+      "pwlinear" = "piecewise",
+      "nonlinear3" = "stepwise"
+    )
   )
 
-# sl_algorithm_nnls, sl_algorithm_glm, sl_algorithm_glmnet, sl_algorithm_ranger, 
-# glmnet, rpart, gbm, ranger
+# Graphic specifications
 modelLineColors <- c("#1F77B4", "#FF7F0E", "#2CA02C" ,"#D62728" ,"#9467BD",
                      "#8C564B", "#E377C2", "#17BECF")
 modelPointShapes <- c(18, 1, 3, 4, 15, 16, 17, 8)
 
-# lin_inter_0.0_1.0, lin_inter_0.5_0.5, lin_inter_1.0_0.0
 lin_interPanelColors <- c("#F44336", "#9C27B0", "#1565C0")
 relColValues <- c("#999999", "#444444") # rel = 0.7, rel = 1
 R2ColValues <- c("#999999", "#555555", "#222222")
@@ -103,12 +130,12 @@ themeFunction <- function(plotObject, guides = T){
 }
 
 # separate data sets to plot dgp specific data 
-subFig_inter <- subset(performanceStats, dgp == "inter")
-subFig_inter$Model <- gsub("algorithm_", "", subFig_inter$Model)
+subFig_inter <- subset(performanceStats, dgp == "inter") 
+#subFig_inter$Model <- gsub("algorithm_", "", subFig_inter$Model)
 subFig_pw    <- subset(performanceStats, dgp == "pwlinear")
-subFig_pw$Model <- gsub("algorithm_", "", subFig_pw$Model)
+#subFig_pw$Model <- gsub("algorithm_", "", subFig_pw$Model)
 subFig_nl3   <- subset(performanceStats, dgp == "nonlinear3")
-subFig_nl3$Model <- gsub("algorithm_", "", subFig_nl3$Model)
+#subFig_nl3$Model <- gsub("algorithm_", "", subFig_nl3$Model)
 
 
 
@@ -156,56 +183,87 @@ ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nonlinear3.png")
                 height = 13.00,
                 units = "in")
 
-# similar plots but with only meta model "sl_algorithm_glmnet" and subset of 
-# data (dgp = "inter")
-performanceStats_oneSL <- subset(performanceStats, Model %in% c("gbm", 
-                                                                "glmnet", 
-                                                                "rpart",
-                                                                "ranger", 
-                                                                "sl_algorithm_glmnet"
+
+## similar plots but with only SL_nnls
+performanceStats_oneSL <- subset(performanceStats, Model %in% c("GBM", 
+                                                                "ENET", 
+                                                                "CART",
+                                                                "RF",
+                                                                "NNET",
+                                                                "SL_nnls"
                                                                 ))
 # dgp = inter
 subFig_inter_oneSL <- subset(performanceStats_oneSL, dgp == "inter")
-subFig_inter_oneSL$Model <- gsub("algorithm_", "", subFig_inter_oneSL$Model)
+#subFig_inter_oneSL$Model <- gsub("algorithm_", "", subFig_inter_oneSL$Model)
 
 fig_inter_oneSL <- plotR2_likeMLsim(subFig_inter_oneSL,
                                     plotMeasure = subFig_inter_oneSL$M, 
-                                    title = "dgp = inter", yLabel = expression(R[test]^2),
+                                    title = "", yLabel = expression(R[test]^2),
                                     yMin = 0, yMax = 0.9)
 (fig_inter_oneSL <- themeFunction(fig_inter_oneSL))
-(fig_inter_oneSL <- fig_inter_oneSL + geom_text(
-  data = subFig_inter_oneSL[which(subFig_inter_oneSL$N == "N1000" &
-                              subFig_inter_oneSL$R2 == "0.8"),],
-  aes(x = N, y = 0.85, label = Model, color = Model), position = position_dodge(3)))
-
+(fig_inter_oneSL <- fig_inter_oneSL + 
+    geom_point(
+      data = subFig_inter_oneSL[which(subFig_inter_oneSL$N == "N1000" &
+                                        subFig_inter_oneSL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, color = Model, shape = Model),
+      position = position_dodge(2.5),
+      size = 2
+    ) +
+    geom_text(
+      data = subFig_inter_oneSL[which(subFig_inter_oneSL$N == "N1000" &
+                                        subFig_inter_oneSL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, label = Model, color = Model),
+      position = position_dodge(2.5),
+      hjust = -0.25
+    ))
 # dgp = pwlinear
 subFig_pw_oneSL <- subset(performanceStats_oneSL, dgp == "pwlinear")
-subFig_pw_oneSL$Model <- gsub("algorithm_", "", subFig_pw_oneSL$Model)
+#subFig_pw_oneSL$Model <- gsub("algorithm_", "", subFig_pw_oneSL$Model)
 
 fig_pw_oneSL <- plotR2_likeMLsim(subFig_pw_oneSL,
                                     plotMeasure = subFig_pw_oneSL$M, 
-                                    title = "dgp = pw", yLabel = expression(R[test]^2),
+                                    title = "", yLabel = expression(R[test]^2),
                                     yMin = 0, yMax = 0.9)
 (fig_pw_oneSL <- themeFunction(fig_pw_oneSL))
-(fig_pw_oneSL <- fig_pw_oneSL + geom_text(
-  data = subFig_pw_oneSL[which(subFig_pw_oneSL$N == "N1000" &
-                                    subFig_pw_oneSL$R2 == "0.8"),],
-  aes(x = N, y = 0.85, label = Model, color = Model), position = position_dodge(3)))
-
+(fig_pw_oneSL <- fig_pw_oneSL + 
+    geom_point(
+      data = subFig_pw_oneSL[which(subFig_pw_oneSL$N == "N1000" &
+                                     subFig_pw_oneSL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, color = Model, shape = Model),
+      position = position_dodge(2.5),
+      size = 2
+    ) +
+    geom_text(
+      data = subFig_pw_oneSL[which(subFig_pw_oneSL$N == "N1000" &
+                                     subFig_pw_oneSL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, label = Model, color = Model),
+      position = position_dodge(2.5),
+      hjust = -0.25
+    ))
 # dgp = nonlinear3
 subFig_nl3_oneSL <- subset(performanceStats_oneSL, dgp == "nonlinear3")
-subFig_nl3_oneSL$Model <- gsub("algorithm_", "", subFig_nl3_oneSL$Model)
+#subFig_nl3_oneSL$Model <- gsub("algorithm_", "", subFig_nl3_oneSL$Model)
 
 fig_nl3_oneSL <- plotR2_likeMLsim(subFig_nl3_oneSL,
                                     plotMeasure = subFig_nl3_oneSL$M, 
-                                    title = "dgp = nl3", yLabel = expression(R[test]^2),
+                                    title = "", yLabel = expression(R[test]^2),
                                     yMin = 0, yMax = 0.9)
 (fig_nl3_oneSL <- themeFunction(fig_nl3_oneSL))
-(fig_nl3_oneSL <- fig_nl3_oneSL + geom_text(
-  data = subFig_nl3_oneSL[which(subFig_nl3_oneSL$N == "N1000" &
-                                    subFig_nl3_oneSL$R2 == "0.8"),],
-  aes(x = N, y = 0.85, label = Model, color = Model), position = position_dodge(3)))
-
+(fig_nl3_oneSL <- fig_nl3_oneSL + 
+    geom_point(
+      data = subFig_nl3_oneSL[which(subFig_nl3_oneSL$N == "N1000" &
+                                      subFig_nl3_oneSL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, color = Model, shape = Model),
+      position = position_dodge(2.5),
+      size = 2
+    ) +
+    geom_text(
+      data = subFig_nl3_oneSL[which(subFig_nl3_oneSL$N == "N1000" &
+                                      subFig_nl3_oneSL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, label = Model, color = Model),
+      position = position_dodge(2.5),
+      hjust = -0.25
+    ))
 ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_inter_oneSL.png"),
                 plot = fig_inter_oneSL,
                 width = 18.30,
@@ -230,7 +288,7 @@ ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nl3_oneSL.png"),
 # plotR2_likeMLsim_onlySL <- function(data, plotMeasure, title = "", yLabel = "",
 #                              yMin = NULL, yMax = NULL){
 #   ggplot(data,
-#          aes(x = N, y = plotMeasure, 
+#          aes(x = N, y = plotMeasure,
 #              group = interaction(R2, Model), linetype = R2, color = Model)) +
 #     geom_line(linewidth = 1, alpha = 0.4) +
 #     geom_point(aes(shape = Model), size = 3) +
@@ -259,18 +317,17 @@ ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nl3_oneSL.png"),
 #     ggtitle(title) +
 #     guides(colour = "none", shape = "none")
 # }
-# 
-# performanceStats_onlySL <- subset(performanceStats, Model %in% c("sl_algorithm_glm",
-#                                                                  "sl_algorithm_nnls",
-#                                                                  "sl_algorithm_ranger",
-#                                                                  "sl_algorithm_glmnet"
+#
+# performanceStats_onlySL <- subset(performanceStats, Model %in% c("sl_algorithm_nnls",
+#                                                                  "sl_algorithm_gbm",
+#                                                                  "sl_algorithm_mean"
 #                                                                  ))
-# 
+
 # subFig_inter_onlySL <- subset(performanceStats_onlySL, dgp == "inter")
 # subFig_inter_onlySL$Model <- gsub("algorithm_", "", subFig_inter_onlySL$Model)
 # 
 # fig_inter_onlySL <- plotR2_likeMLsim_onlySL(subFig_inter_onlySL,
-#                                             plotMeasure = subFig_inter_onlySL$M, 
+#                                             plotMeasure = subFig_inter_onlySL$M,
 #                                             title = "dgp = inter", yLabel = expression(R[test]^2),
 #                                             yMin = 0, yMax = 0.9)
 # (fig_inter_onlySL <- themeFunction(fig_inter_onlySL))
@@ -285,57 +342,99 @@ ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nl3_oneSL.png"),
 #                 height = 13.00,
 #                 units = "in")
 
-# plot R2 with R2sim Levels in rows for subset of data (rel = 1, dgp = "inter")
 
-# new function to structure plot accordingly
-# plotR2_rowR2 <- function(data, plotMeasure, title = "", yLabel = "",
-#                              yMin = NULL, yMax = NULL){
-#   ggplot(data,
-#          aes(x = N, y = plotMeasure, 
-#              group = Model, color = Model)) +
-#     geom_line(linewidth = 1, alpha = 0.4) +
-#     geom_point(aes(shape = Model), size = 3) +
-#     scale_color_manual(values = modelLineColors) +
-#     scale_shape_manual(values = modelPointShapes) +
-#     scale_y_continuous(limits = c(yMin, yMax), breaks=seq(
-#       ifelse(yMin %% 0.2 == 0, yMin, yMin + 0.1), yMax, 0.2)) +
-#     geom_hline(aes(yintercept = 0)) +
-#     facet_grid2(R2 ~ lin_inter,
-#                 strip = strip_themed(
-#                   background_x = list(element_rect(fill = alpha(lin_interPanelColors[1], 0.4)),
-#                                       element_rect(fill = alpha(lin_interPanelColors[2], 0.4)),
-#                                       element_rect(fill = alpha(lin_interPanelColors[3], 0.4))),
-#                   background_y = list(element_rect(fill = alpha(R2ColValues[3], 0.4)),
-#                                       element_rect(fill = alpha(R2ColValues[2], 0.4)),
-#                                       element_rect(fill = alpha(R2ColValues[1], 0.4))))) +
-#     geom_hline(yintercept = setParam$dgp$Rsquared[1], col = "black",
-#                alpha = 0.4, linetype = linetypeVec[1]) +
-#     geom_hline(yintercept = setParam$dgp$Rsquared[2], col = "black",
-#                alpha = 0.4, linetype = linetypeVec[2]) +
-#     geom_hline(yintercept = setParam$dgp$Rsquared[3], col = "black",
-#                alpha = 0.4, linetype = linetypeVec[3]) +
-#     ylab(yLabel) +
-#     xlab("Sample Size (N)") +
-#     ggtitle(title) +
-#     guides(colour = "none", shape = "none")
-# }
-# 
-# performanceStats_rowR2 <- subset(performanceStats, rel == "1")
-# 
-# subFig_inter_rowR2 <- subset(performanceStats_rowR2, dgp == "inter")
-# subFig_inter_rowR2$Model <- gsub("algorithm_", "", subFig_inter_rowR2$Model)
-# 
-# fig_inter_rowR2 <- plotR2_rowR2(subFig_inter_rowR2,
-#                                     plotMeasure = subFig_inter_rowR2$M, 
-#                                     title = "dgp = inter", yLabel = expression(R[test]^2),
-#                                     yMin = 0, yMax = 0.9)
-# (fig_inter_rowR2 <- themeFunction(fig_inter_rowR2))
-# (fig_inter_rowR2 <- fig_inter_rowR2 + geom_text(
-#   data = subFig_inter_rowR2[which(subFig_inter_rowR2$N == "N1000"),],
-#   aes(x = N, y = 0.85, label = Model, color = Model), position = position_dodge(4)))
-# 
-# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_inter_rowR2_rel1.png"),
-#                 plot = fig_inter_rowR2,
+### compare best baselearners to Super Learners ###
+
+# data
+performanceStats_SLBL <- subset(performanceStats, Model %in% c("GBM", 
+                                                               "ENET",
+                                                               "SL_mean",
+                                                               "SL_nnls",
+                                                               "SL_gbm")
+                                & rel %in% c("1")
+)
+
+# Graphic specifications
+DGPColValues <- c("#228833", "#EECC66", "#D55E00")
+modelLineColors2 <- c("#FF7F0E", "#2CA02C", "#E377C2", "#17BECF", "#8C564B")
+modelPointShapes2 <- c(1, 3, 17, 8, 16)
+
+# plot R2 similar to MLsim
+plotR2_SLBL <- function(data, title = "", yLabel = "",
+                        yMin = NULL, yMax = NULL){
+  
+  data <- data %>%
+    filter(
+      (dgp == "interactions" & Model %in% c("ENET", "SL_mean", "SL_nnls", "SL_gbm")) |
+        (dgp != "interactions" & lin_inter == "lin_inter 100:0" & Model %in% c("ENET", "SL_mean", "SL_nnls", "SL_gbm")) |
+        (dgp != "interactions" & lin_inter != "lin_inter 100:0" & Model %in% c("GBM", "SL_mean", "SL_nnls", "SL_gbm"))
+    ) %>%
+    mutate(
+      dgp = factor(dgp, levels = c(
+        "interactions",
+        "piecewise",
+        "stepwise"
+      ))
+    )
+  
+  ggplot(data,
+         aes(x = N, y = M,
+             group = interaction(R2, Model), linetype = R2, color = Model)) +
+    geom_line(linewidth = 1, alpha = 0.4) +
+    geom_point(aes(shape = Model), size = 3) +
+    scale_linetype_manual(name = expression(R[sim]^2), values = linetypeVec,
+                          guide = guide_legend(override.aes = list(size = 2, alpha = 0.8))) +
+    scale_color_manual(values = modelLineColors2) +
+    scale_shape_manual(values = modelPointShapes2) +
+    scale_y_continuous(limits = c(yMin, yMax), breaks=seq(
+      ifelse(yMin %% 0.2 == 0, yMin, yMin + 0.1), yMax, 0.2)) +
+    geom_hline(aes(yintercept = 0)) +
+    facet_grid2(dgp ~ lin_inter,
+                strip = strip_themed(
+                  background_x = list(element_rect(fill = alpha(lin_interPanelColors[1], 0.4)),
+                                      element_rect(fill = alpha(lin_interPanelColors[2], 0.4)),
+                                      element_rect(fill = alpha(lin_interPanelColors[3], 0.4))),
+                  background_y = list(element_rect(fill = alpha(DGPColValues[3], 0.4)),
+                                      element_rect(fill = alpha(DGPColValues[2], 0.4)),
+                                      element_rect(fill = alpha(DGPColValues[1], 0.4))))) +
+    geom_hline(yintercept = setParam$dgp$Rsquared[1], col = "black",
+               alpha = 0.4, linetype = linetypeVec[1]) +
+    geom_hline(yintercept = setParam$dgp$Rsquared[2], col = "black",
+               alpha = 0.4, linetype = linetypeVec[2]) +
+    geom_hline(yintercept = setParam$dgp$Rsquared[3], col = "black",
+               alpha = 0.4, linetype = linetypeVec[3]) +
+    ylab(yLabel) +
+    xlab("Sample Size (N)") +
+    ggtitle(title) +
+    guides(colour = "none", shape = "none")
+}
+
+
+
+fig_allDGPs_SLBL <- plotR2_SLBL(performanceStats_SLBL,
+                         title = "", yLabel = expression(R[test]^2),
+                         yMin = 0, yMax = 0.9)
+
+(fig_allDGPs_SLBL <- themeFunction(fig_allDGPs_SLBL))
+(fig_allDGPs_SLBL <- fig_allDGPs_SLBL + 
+    geom_point(
+      data = performanceStats_SLBL[which(performanceStats_SLBL$N == "N1000" &
+                                     performanceStats_SLBL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, color = Model, shape = Model),
+      position = position_dodge(2.5),
+      size = 2
+    ) +
+    geom_text(
+      data = performanceStats_SLBL[which(performanceStats_SLBL$N == "N1000" &
+                                     performanceStats_SLBL$R2 == "0.8"), ],
+      aes(x = N, y = 0.85, label = Model, color = Model),
+      position = position_dodge(2.5),
+      hjust = -0.25
+    ))
+
+# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_allDGPs_rel1SLBL.png"),
+#                 plot = fig_allDGPs_SLBL,
 #                 width = 18.30,
 #                 height = 13.00,
 #                 units = "in")
+

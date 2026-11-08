@@ -14,3 +14,7 @@ plots/
 simulated_TrainData/
 results_withPreds/
 testList.rda
+logs/
+old_joinData_loops.R
+.RDataTmp
+SLsim_NNETinvestigation.R
