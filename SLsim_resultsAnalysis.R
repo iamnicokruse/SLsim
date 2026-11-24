@@ -160,7 +160,8 @@ aov_data <- aov_data %>%
     N = factor(N),
     rel = factor(rel),
     Model = factor(Model)
-  )
+  ) %>%
+  mutate(across(everything(), ~replace_na(.x, 0)))
 
 # dir.create("results/anova")
 # save(aov_data, file = "results/anova/aov_data.rda")
@@ -268,6 +269,11 @@ emmRelxModel <- emmeans(aov_rsquared, ~ "Model", by = "rel")
 emmlin_interxModel <- emmeans(aov_rsquared, ~ "Model", by = "lin_inter")
 emmNxModel <- emmeans(aov_rsquared, ~ "Model", by = "N")
 emmDGPxModel <- emmeans(aov_rsquared, ~ "Model", by = "dgp")
+emmDGPxModelxlin_inter <- emmeans(aov_rsquared, ~ "Model", by = c("dgp", "lin_inter"))
+emmDGPxModelxrel <- emmeans(aov_rsquared, ~ "Model", by = c("dgp", "rel"))
+emmDGPxModelxN <- emmeans(aov_rsquared, ~ "Model", by = c("dgp", "N"))
+emmDGPxModelxR2 <- emmeans(aov_rsquared, ~ "Model", by = c("dgp", "R2"))
+emmDGPxModelxR2xNxlin_inter <- emmeans(aov_rsquared, ~ "Model", by = c("dgp", "R2", "N", "lin_inter"))
 
 emmR2xRel <- emmeans(aov_rsquared, ~ "rel", by = "R2")
 emmR2xlin_inter <- emmeans(aov_rsquared, ~ "lin_inter", by = "R2")

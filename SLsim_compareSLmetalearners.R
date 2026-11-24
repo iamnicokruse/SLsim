@@ -5,6 +5,7 @@
 # load packages and data 
 library(dplyr)
 library(ggplot2)
+library(tidyverse)
 
 load("~/SLsim/results/anova/mixedANOVA_postHocEMMs.rda")
 
@@ -127,3 +128,60 @@ pSL
 #                 width = 14.30,
 #                 height = 10.00,
 #                 units = "in")
+
+# Calculate mean differences of different metalearners within each simulation
+# condition across all 100 simulation samples
+
+load("results/anova/aov_data.rda")
+
+aov_data <- aov_data %>%
+  filter(Model %in% c(
+    "sl_algorithm_mean",
+    "sl_algorithm_nnls",
+    "sl_algorithm_gbm"
+  )) %>%
+  select(
+    c(
+      "dgp",
+      "ID",
+      "lin_inter",
+      "Model",
+      "N",
+      "R2",
+      "rel",
+      "test_rsquared"
+    ))
+
+meanPerf <- aov_data %>%
+  group_by(lin_inter, Model, N, R2, rel, dgp) %>%
+  summarise(
+    mean_R2  = mean(test_rsquared, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  pivot_wider(
+    names_from = "Model",
+    values_from = "mean_R2"
+  )
+
+slComp <- meanPerf %>%
+  mutate(
+    `NNLS - Mean` =
+      sl_algorithm_nnls - sl_algorithm_mean,
+    `NNLS - GBM` =
+      sl_algorithm_nnls - sl_algorithm_gbm,
+    `Mean - GBM` =
+      sl_algorithm_mean - sl_algorithm_gbm
+  )
+
+as.data.frame(slComp %>%
+  summarise(
+    across(
+      c(`NNLS - Mean`, `NNLS - GBM`, `Mean - GBM`),
+      list(
+        Mean = ~mean(.x, na.rm = TRUE),
+        SD = ~sd(.x, na.rm = TRUE),
+        Positive = ~mean(.x > 0, na.rm = TRUE) * 100
+        )
+      )
+    )
+  )

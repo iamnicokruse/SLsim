@@ -120,9 +120,9 @@ getPredCorrelations <- function(dgp = c("inter", "pwlinear", "nonlinear3"),
 # create list-Object with correlation matrices for all condition combinations
 corrGrid <- expand.grid(dgp = c("inter", "pwlinear", "nonlinear3"), 
                         N = c(100, 1000, 3000), 
-                        reliability = c(0.7, 1), 
+                        reliability = c(1), 
                         R2sim = c(0.2, 0.5, 0.8), 
-                        lin_effect = c(0.0, 0.5, 1.0),
+                        lin_effect = c(0.5),
                         stringsAsFactors = FALSE)
 
 corList <- pmap(corrGrid, getPredCorrelations)
@@ -148,7 +148,9 @@ getPredCorrelations(dgp = ,
 
 
 # investigating Weights for 50:50 conditions
-corList_conds50_50 <- corList[ grepl("lin_effect=0.5", names(corList))]
+corList_conds50_50 <- corList[ grepl("lin_effect=0.5", names(corList))] # was needed before, when
+                                                                        # when corrGrid included all
+                                                                        # effect compositions
 
 for(iCond in seq_along(corList_conds50_50)) {
   tmp <- as.data.frame(corList_conds50_50[[iCond]][["corMatrix"]])
@@ -161,9 +163,9 @@ for(iCond in seq_along(corList_conds50_50)) {
 corrGrid_conds50_50 <- subset(corrGrid, lin_effect == "0.5")
 corrGBMxRF_Allsamples <- cbind(corrGrid_conds50_50, as.data.frame(corGBMxRFvec))
 View(corrGBMxRF_Allsamples)
-mean(corrGBMxRF_Allsamples$corGBMxRFvec[corrGBMxRF_Allsamples$reliability == "0.7"])
-hist(corrGBMxRF_Allsamples$corGBMxRFvec[corrGBMxRF_Allsamples$reliability == "0.7"])
-sd(corrGBMxRF_Allsamples$corGBMxRFvec[corrGBMxRF_Allsamples$reliability == "0.7"])
+mean(corrGBMxRF_Allsamples$corGBMxRFvec[corrGBMxRF_Allsamples$reliability == "1"])
+hist(corrGBMxRF_Allsamples$corGBMxRFvec[corrGBMxRF_Allsamples$reliability == "1"])
+sd(corrGBMxRF_Allsamples$corGBMxRFvec[corrGBMxRF_Allsamples$reliability == "1"])
 
 
 # calculate Correlations of Predictions within in each sample within each condition
