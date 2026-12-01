@@ -52,6 +52,7 @@ SLsim/
 ├── SLsim_batch_pwlinearRel1first50.sh
 │
 ├── SLsim_joinData.R (data preparation)
+├── old_joinData_loops.R
 │
 ├── SLsim_Correlations.R (scripts to investigate model fits)
 ├── SLsim_NNETinvestigation.R
@@ -65,6 +66,5 @@ SLsim/
 ├── SLsim_testrun_batch.sh
 ├── SLtools.R
 ├── fitSuperLearner.R
-├── old_joinData_loops.R
 └── testList.rda (test data)
 ```

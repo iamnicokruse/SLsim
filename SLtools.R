@@ -2,7 +2,7 @@
 ##____________Useful functions for superlearner____________##
 #############################################################
 
-# functions for data split ####
+## functions for data split
 
 data.split <- function(data, ratio) {
   # Input:
@@ -38,7 +38,7 @@ local.data.split <- function(data, ratio) {
   return(data_list)
 }
 
-# functions for performance plots ####
+## functions for performance plots
 
 # write functions to plot averaged performance (for iterations) metrics across base and meta learner
 

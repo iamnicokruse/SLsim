@@ -2,14 +2,14 @@
 #__________________________Comparing SLs performance__________________________#
 ###############################################################################
 
-# load packages and data 
+## load packages and data 
 library(dplyr)
 library(ggplot2)
 library(tidyverse)
 
 load("~/SLsim/results/anova/mixedANOVA_postHocEMMs.rda")
 
-# develop data frame with EMMS of SLs across simulation conditions
+## develop data frame with EMMS of SLs across simulation conditions
 df_SL <- bind_rows(
   df_emmNxModel %>%
     mutate(Factor = "N",
@@ -85,7 +85,7 @@ df_SL <- df_SL %>%
     )
   )
 
-# Grafik
+# Function for illustration
 pSL <- ggplot(
   df_SL,
   aes(

@@ -2,22 +2,22 @@
 #____________________________Ploting R2 and Overfit___________________________#
 ###############################################################################
 
-# load packages for plotting
+## load packages for plotting
 library(ggplot2)
 library(ggh4x)
 library(tidyverse)
 
-# get parameter values and utility functions 
+## get parameter values and utility functions 
 source("MLsim-main/utils/setParameters.R")
 source("MLsim-main/utils/analysisTools.R")
 
-# create plot folder
+## create plot folder
 plotFolder <- "plots"
 if (!file.exists(plotFolder)){
   dir.create(plotFolder)
 }
 
-# get data
+## get data
 load("results/anova/aov_data.rda")
 rmCols <- c("train_mae", "test_mae", "train_rmse", "test_rmse", "train_rsquared", "ID")
 plot_data <- aov_data[, !names(aov_data) %in% rmCols]
@@ -61,7 +61,7 @@ performanceStats <- plot_data %>%
     )
   )
 
-# Graphic specifications
+## Illustration specifications
 modelLineColors <- c("#1F77B4", "#FF7F0E", "#2CA02C" ,"#D62728" ,"#9467BD",
                      "#8C564B", "#E377C2", "#17BECF")
 modelPointShapes <- c(18, 1, 3, 4, 15, 16, 17, 8)
@@ -71,7 +71,7 @@ relColValues <- c("#999999", "#444444") # rel = 0.7, rel = 1
 R2ColValues <- c("#999999", "#555555", "#222222")
 linetypeVec <- c("dotted", "dashed", "solid")
 
-# plot R2 similar to MLsim
+# Function to plot R2 similar to MLsim
 plotR2_likeMLsim <- function(data, plotMeasure, title = "", yLabel = "",
                              yMin = NULL, yMax = NULL){
   ggplot(data,
@@ -88,9 +88,9 @@ plotR2_likeMLsim <- function(data, plotMeasure, title = "", yLabel = "",
     geom_hline(aes(yintercept = 0)) +
     facet_grid2(lin_inter ~ rel,
                 strip = strip_themed(
-                  background_y = list(element_rect(fill = alpha(lin_interPanelColors[3], 0.4)),
-                                      element_rect(fill = alpha(lin_interPanelColors[2], 0.4)),
-                                      element_rect(fill = alpha(lin_interPanelColors[3], 0.4))),
+                  background_y = list(element_rect(fill = alpha(lin_interPanelColors[1], 0.4)),  # [1] must be set to [3]
+                                      element_rect(fill = alpha(lin_interPanelColors[2], 0.4)),  # when creating plots
+                                      element_rect(fill = alpha(lin_interPanelColors[3], 0.4))), # for EC 100:0
                   background_x = list(element_rect(fill = alpha(relColValues[2], 0.4)),
                                       element_rect(fill = alpha(relColValues[1], 0.4))))) +
     geom_hline(yintercept = setParam$dgp$Rsquared[1], col = "black",
@@ -184,7 +184,7 @@ themeFunction <- function(plotObject, guides = T){
 #                 units = "in")
 
 
-## similar plots but with only NNLS-SL
+## Plots but with only NNLS-SL and baselearners
 performanceStats_oneSL_DGPincluded <- subset(performanceStats, Model %in% c("GBM", 
                                                                 "ENET", 
                                                                 "CART",
@@ -194,7 +194,7 @@ performanceStats_oneSL_DGPincluded <- subset(performanceStats, Model %in% c("GBM
                                                                 ))
 
                                                                 
-### Plots for EC 50:50 and EC 0:100                                                                                                                                ))
+## Plots for EC 50:50 and EC 0:100                                                                                                                                ))
 # dgp = inter
 subFig_inter_oneSL_DGPincluded <- subset(performanceStats_oneSL_DGPincluded, dgp == "interactions" & lin_inter != "EC 100:0")
 #subFig_inter_oneSL_DGPincluded$Model <- gsub("algorithm_", "", subFig_inter_oneSL_DGPincluded$Model)
@@ -267,27 +267,27 @@ fig_nl3_oneSL_DGPincluded <- plotR2_likeMLsim(subFig_nl3_oneSL_DGPincluded,
       position = position_dodge(2.5),
       hjust = -0.25
     ))
-ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_inter_oneSL_DGPincluded.png"),
-                plot = fig_inter_oneSL_DGPincluded,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
+# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_inter_oneSL_DGPincluded.png"),
+#                 plot = fig_inter_oneSL_DGPincluded,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
+# 
+# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_pw_oneSL_DGPincluded.png"),
+#                 plot = fig_pw_oneSL_DGPincluded,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
+# 
+# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nl3_oneSL_DGPincluded.png"),
+#                 plot = fig_nl3_oneSL_DGPincluded,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
 
-ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_pw_oneSL_DGPincluded.png"),
-                plot = fig_pw_oneSL_DGPincluded,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
-
-ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nl3_oneSL_DGPincluded.png"),
-                plot = fig_nl3_oneSL_DGPincluded,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
 
 
-
-### Plots for EC 100:0
+## Plots for EC 100:0
 
 performanceStats_oneSL_DGPexcluded <- subset(performanceStats, Model %in% c("GBM", 
                                                                             "ENET", 
@@ -369,23 +369,23 @@ fig_nl3_oneSL_DGPexcluded <- plotR2_likeMLsim(subFig_nl3_oneSL_DGPexcluded,
       position = position_dodge(2.5),
       hjust = -0.25
     ))
-ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_inter_oneSL_DGPexcluded.png"),
-                plot = fig_inter_oneSL_DGPexcluded,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
-
-ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_pw_oneSL_DGPexcluded.png"),
-                plot = fig_pw_oneSL_DGPexcluded,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
-
-ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nl3_oneSL_DGPexcluded.png"),
-                plot = fig_nl3_oneSL_DGPexcluded,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
+# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_inter_oneSL_DGPexcluded.png"),
+#                 plot = fig_inter_oneSL_DGPexcluded,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
+# 
+# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_pw_oneSL_DGPexcluded.png"),
+#                 plot = fig_pw_oneSL_DGPexcluded,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
+# 
+# ggplot2::ggsave(filename = paste0(plotFolder, "/performancePlot_nl3_oneSL_DGPexcluded.png"),
+#                 plot = fig_nl3_oneSL_DGPexcluded,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
 
 
 # similar plots but with only SLs with different metalearners and subset of 

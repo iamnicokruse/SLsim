@@ -177,7 +177,7 @@ aov_data <- aov_data %>%
 # base model {glmnet, rpart, gbm, ranger, ensemble}
 # meta model {nnls, glm, glmnet, ranger}
 
-   # 
+
 aov_rmse <- aov_ez(id = "ID",
                    dv = "test_rmse",
                    data = aov_data,

@@ -2,16 +2,16 @@
 #_____________________________Investigating weights____________________________#
 ################################################################################
 
-# load packages
+## load packages
 library(ggplot2)
 library(ggh4x)
 library(tidyverse)
 
-# get parameter values and utility functions 
+## get parameter values and utility functions 
 source("MLsim-main/utils/setParameters.R")
 dgpVec <- c("inter", "pwlinear", "nonlinear3")
 
-# restructuring data to long format 
+## restructuring data to long format 
 for (iDGP in dgpVec) {
   dataVec = c("train", "test") # weights for train and test must be similar
   for(iData in dataVec) {   
@@ -254,7 +254,7 @@ vPlotData_nl3 <- vPlotData_nl3 %>%
   
 
 
-# plot functions
+## Plot functions
 modelColors <- c("#9467BD", "#2CA02C", "#FF7F0E", "#1F77B4", "#D62728")
 R2simColors <- c("#999999", "#555555", "#222222")
 NlevelColors <- c("#F9E79F", "#F4C542", "#D49A16")
@@ -318,11 +318,11 @@ vPlot_nl3 <- violin_plot(vPlotData_nl3, scaledWeights = vPlotData_nl3$scaled_wei
 # (bPlot_nl3 <- violin_themeFunction(bPlot_nl3))
 
 # saving final plots
-ggplot2::ggsave(filename = paste0("plots/violinPlot_inter_rel0.7.png"),
-                plot = vPlot_inter,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
+# ggplot2::ggsave(filename = paste0("plots/violinPlot_inter_rel0.7.png"),
+#                 plot = vPlot_inter,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
 
 # ggplot2::ggsave(filename = paste0("plots/boxPlot_inter_rel1.png"),
 #                 plot = bPlot_inter,
@@ -330,11 +330,11 @@ ggplot2::ggsave(filename = paste0("plots/violinPlot_inter_rel0.7.png"),
 #                 height = 13.00,
 #                 units = "in")
  
-ggplot2::ggsave(filename = paste0("plots/violinPlot_pw_rel0.7.png"),
-                plot = vPlot_pw,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
+# ggplot2::ggsave(filename = paste0("plots/violinPlot_pw_rel0.7.png"),
+#                 plot = vPlot_pw,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
 
 # ggplot2::ggsave(filename = paste0("plots/boxPlot_pw_rel1.png"),
 #                 plot = bPlot_pw,
@@ -342,11 +342,11 @@ ggplot2::ggsave(filename = paste0("plots/violinPlot_pw_rel0.7.png"),
 #                 height = 13.00,
 #                 units = "in")
  
-ggplot2::ggsave(filename = paste0("plots/violinPlot_nl3_rel0.7.png"),
-                plot = vPlot_nl3,
-                width = 18.30,
-                height = 13.00,
-                units = "in")
+# ggplot2::ggsave(filename = paste0("plots/violinPlot_nl3_rel0.7.png"),
+#                 plot = vPlot_nl3,
+#                 width = 18.30,
+#                 height = 13.00,
+#                 units = "in")
 
 # ggplot2::ggsave(filename = paste0("plots/boxPlot_nl3_rel1.png"),
 #                 plot = bPlot_nl3,
