@@ -7,9 +7,13 @@ Machine learning methods have the potential to improve predictive performance in
 
 SLsim/
 ├── MLsim-main/ (Scripts taken and partially edited from Speck et al., 2026)
+
 ├── NNET_tuneGridDevelopment/ 
+
 ├── logs/ (SessionScript from Linux-Cluster for R and package versions)
+
 ├── plots/
+
 ├── results/ (from model fits for each sample in each conditions and anova results)
 │
 ├── README.md (this file)
