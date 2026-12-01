@@ -1,10 +1,11 @@
+```text
 This repository is part of a simulation project I do for my master's thesis at the Institute of Psychology at the University of Kassel.
 
 Abstract
 Machine learning methods have the potential to improve predictive performance in psychological research. However, the performance of individual algorithms depends on the underlying data-generating processes (DGPs), making it difficult to choose among available algorithms. The Super Learner (SL) addresses this challenge by combining predictions from multiple algorithms, potentially benefitting from their complementary strengths and thereby improving predictive performance. The present simulation study investigated the predictive performance of SLs across different DGPs and data conditions aiming to represent characteristics of psychological data. Specifically, sample size, variance explained by the predictors, predictor reliability, and the composition of linear and interaction or nonlinear effects were manipulated. We considered three DGPs representing interaction and different nonlinear effects. Five algorithms (elastic net regression, classification and regression trees, random forests, gradient boosting machines, and single-layer neural networks) served as baselearners. Their predictions were combined using three different metalearners: the arithmetic mean, non-negative least squares (NNLS), and gradient boosting machines. Predictive performance was evaluated using an independent test set. The results indicated that the SL with NNLS as metalearner provided the best predictive performance. It performed asymptotically as well as the best-performing algorithm and outperformed it under certain investigated conditions. The findings highlight the potential of SLs as a flexible prediction strategy in psychological research while emphasizing that their performance depends on the choice of baselearners, metalearner, and the characteristics of the available data.
 
 
-```text
+
 SLsim/
 ├── MLsim-main/ (Scripts taken and partially edited from Speck et al., 2026)
 ├── NNET_tuneGridDevelopment/ 
